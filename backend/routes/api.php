@@ -10,3 +10,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
+
+
+Route::get('/test-token', function () {
+    
+    $user = \App\Models\User::first();
+
+    return [
+        'class' => get_class($user),
+        'has_method' => method_exists($user, 'createToken'),
+        'traits' => class_uses($user),
+    ];
+
+});

@@ -2,15 +2,15 @@
   <div class="layout-wrapper">
 
     <!-- Header -->
-    <header class="header">
+    <!--header class="header">
       <h2>S.G.A.N</h2>
 
       <button @click="logout" class="logout-btn">Sair</button>
-    </header>
+    </header-->
 
     <!-- Conteúdo principal -->
     <main class="main-content">
-      <slot />
+      <router-view />
     </main>
 
     <!-- Rodapé -->

@@ -24,22 +24,37 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json(['statusCode' => 401, 'message' => 'invalid'], 401);
+            return response()->json([
+                'statusCode' => 401,
+                'message' => 'invalid'
+            ], 401);
         }
 
+        // status: 1 = novo
         if ($user->status_id == 1) {
-            return response()->json(['statusCode' => 401, 'message' => 'new'], 401);
+            return response()->json([
+                'statusCode' => 401,
+                'message' => 'new'
+            ], 401);
         }
 
+        // status: 3 = bloqueado
         if ($user->status_id == 3) {
-            return response()->json(['statusCode' => 401, 'message' => 'blocked'], 401);
+            return response()->json([
+                'statusCode' => 401,
+                'message' => 'blocked'
+            ], 401);
         }
 
+        // status: 4 = excluído
         if ($user->status_id == 4) {
-            return response()->json(['statusCode' => 401, 'message' => 'deleted'], 401);
+            return response()->json([
+                'statusCode' => 401,
+                'message' => 'deleted'
+            ], 401);
         }
 
-        // 🔥 OK: usuário habilitado
+        // ✅ usuário válido
         $token = $user->createToken('auth')->plainTextToken;
 
         return response()->json([
@@ -83,7 +98,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 3,      // padrão: Usuário
+            'role_id' => 3,      // padrão: Usuário
             'status_id' => 1, // padrão: Novo
         ]);
 

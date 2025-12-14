@@ -1,41 +1,75 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '../views/Login.vue'
-import Register from '../views/Register.vue'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '@/stores/auth'
 
-import BaseLayout from '../layouts/BaseLayout.vue'
-import Home from '../views/Home.vue'
+import DefaultLayout from '@/layouts/DefaultLayout.vue'
+import BaseLayout from '@/layouts/BaseLayout.vue'
+
+// Views
+import Login from '@/views/Login.vue'
+import Register from '@/views/Register.vue'
+import Dashboard from '@/pages/Dashboard.vue'
+
+const routes = [
+  {
+    path: '/login',
+    component: BaseLayout,
+    meta: { public: true },
+    children: [
+      {
+        path: '',
+        name: 'login',
+        component: Login
+      }
+    ]
+  },
+  {
+    path: '/register',
+    component: BaseLayout,
+    meta: { public: true },
+    children: [
+      {
+        path: '',
+        name: 'register',
+        component: Register
+      }
+    ]
+  },
+  {
+    path: '/',
+    component: DefaultLayout,
+    children: [
+      {
+        path: '',
+        name: 'dashboard',
+        component: Dashboard
+      }
+    ]
+  }
+]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-
-    // ROTAS AUTENTICADAS (usam BaseLayout)
-    {
-      path: '/',
-      component: BaseLayout,
-      meta: { requiresAuth: true },
-      children: [
-        { path: '', component: Home },
-        // você pode colocar mais rotas internas aqui depois
-        // { path: 'usuarios', component: UsuariosIndex },
-      ]
-    },
-
-    // ROTAS PÚBLICAS
-    { path: '/login', component: Login },
-    { path: '/register', component: Register },
-  ],
+  history: createWebHistory(),
+  routes
 })
 
+/**
+ * 🔐 ROUTE GUARD GLOBAL
+ */
 router.beforeEach((to, from, next) => {
   const auth = useAuthStore()
 
-  if (to.meta.requiresAuth && !auth.token) {
-    next('/login')
-  } else {
-    next()
+  // rota pública → sempre pode acessar
+  if (to.meta.public) {
+    return next()
   }
+
+  // rota privada sem token → login
+  if (!auth.token) {
+    return next({ name: 'login' })
+  }
+
+  // autenticado → segue
+  next()
 })
 
 export default router
