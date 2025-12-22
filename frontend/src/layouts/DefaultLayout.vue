@@ -18,7 +18,19 @@
 <script setup>
 import AppHeader from '../components/AppHeader.vue'
 import AppSidebar from '../components/AppSidebar.vue'
+
+import { onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+
+onMounted(() => {
+  if (auth.token && !auth.user) {
+    auth.fetchUser()
+  }
+})
 </script>
+
 
 <style scoped>
 .sidebar {

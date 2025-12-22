@@ -1,26 +1,42 @@
 import { defineStore } from 'pinia'
+import api from '@/services/api'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('user')),
-    token: localStorage.getItem('token')
+    user: null,
+    token: localStorage.getItem('token') || null,
+    loading: false
   }),
 
   actions: {
     setAuth(token, user) {
       this.token = token
       this.user = user
-
       localStorage.setItem('token', token)
-      localStorage.setItem('user', JSON.stringify(user))
+    },
+
+    async fetchUser() {
+      if (!this.token) return
+
+      this.loading = true
+      try {
+        const { data } = await api.get('/me')
+
+        if (data.success) {
+          this.user = data.data
+        }
+      } catch (e) {
+        //this.logout()
+        console.warn('Falha ao recuperar usuário')
+      } finally {
+        this.loading = false
+      }
     },
 
     logout() {
-      this.user = null
       this.token = null
-
+      this.user = null
       localStorage.removeItem('token')
-      localStorage.removeItem('user')
     }
   }
 })

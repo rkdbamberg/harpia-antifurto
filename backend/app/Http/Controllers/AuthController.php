@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Helpers\ApiResponse;
 
 class AuthController extends Controller
 {
@@ -23,35 +24,41 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'statusCode' => 401,
-                'message' => 'invalid'
-            ], 401);
+        if (!$user || !Hash::check($request->password, $user->password))
+        {
+            return ApiResponse::error(
+                'Credenciais inválidas',
+                null,
+                401
+            );
         }
 
         // status: 1 = novo
-        if ($user->status_id == 1) {
-            return response()->json([
-                'statusCode' => 401,
-                'message' => 'new'
-            ], 401);
+        if ($user->status_id == 1)
+        {
+            return ApiResponse::error(
+                'Usuário ainda não habilitado',
+                'new',
+                401
+            );
         }
 
         // status: 3 = bloqueado
         if ($user->status_id == 3) {
-            return response()->json([
-                'statusCode' => 401,
-                'message' => 'blocked'
-            ], 401);
+            return ApiResponse::error(
+                'Usuário bloqueado',
+                'blocked',
+                401
+            );
         }
 
         // status: 4 = excluído
         if ($user->status_id == 4) {
-            return response()->json([
-                'statusCode' => 401,
-                'message' => 'deleted'
-            ], 401);
+            return ApiResponse::error(
+                'Usuário ainda não habilitado',
+                'new',
+                401
+            );
         }
 
         // ✅ usuário válido
@@ -70,7 +77,10 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        return response()->json($request->user());
+        return ApiResponse::success(
+            $request->user(),
+            'Usuário autenticado'
+        );
     }
 
     /**

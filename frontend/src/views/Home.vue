@@ -1,25 +1,29 @@
 <template>
-  <div class="container mt-4">
-    <h3>Bem-vindo, {{ auth.user?.name }}</h3>
+  <div class="container text-center mt-5">
+    <h1>Bem-vindo ao sistema</h1>
 
-    <button class="btn btn-danger mt-3" @click="logout">
-      Sair
-    </button>
+    <p class="mt-3">
+      <router-link
+        v-if="!auth.token"
+        to="/login"
+        class="btn btn-primary"
+      >
+        Entrar
+      </router-link>
+
+      <router-link
+        v-else
+        to="/dashboard"
+        class="btn btn-success"
+      >
+        Ir para o Dashboard
+      </router-link>
+    </p>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
-
-onMounted(() => {
-  auth.fetchUser()
-})
-
-const logout = () => {
-  auth.logout()
-  window.location.href = '/login'
-}
 </script>

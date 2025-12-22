@@ -83,37 +83,23 @@ const doLogin = async () => {
       password: password.value
     })
 
-    /**
-     * Backend:
-     * statusCode: 401
-     * message: new | blocked | deleted | invalid
-     */
-    if (data.statusCode === 401) {
-      switch (data.message) {
-        case 'blocked':
-          error.value = 'Usuário bloqueado.'
-          break
-        case 'new':
-          error.value = 'Usuário ainda não habilitado.'
-          break
-        case 'deleted':
-          error.value = 'Usuário excluído.'
-          break
-        default:
-          error.value = 'Credenciais inválidas.'
-      }
-      loading.value = false
+    // validação correta
+    if (data.statusCode !== 200 || !data.token) {
+      error.value = data.message || 'Falha no login'
       return
     }
 
-    // ✅ Login OK → salva token + user
+    // salva token e usuário corretamente
     auth.setAuth(data.token, data.user)
 
-    router.push('/')
+    // redireciona
+    await router.push({ name: 'dashboard' })
+
   } catch (err) {
     error.value = 'Erro ao tentar entrar. Tente novamente.'
   } finally {
     loading.value = false
   }
 }
+
 </script>
