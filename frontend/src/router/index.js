@@ -69,27 +69,27 @@ router.beforeEach((to, from, next) => {
   const auth = useAuthStore()
 
   const isPublic = to.matched.some(r => r.meta.public)
+  const requiresAuth = to.matched.some(r => r.meta.requiresAuth)
+  const allowedRoles = to.meta.roles
 
-  // usuário logado tentando acessar login/register
+  // rota pública
+  if (isPublic) return next()
+
+  // precisa estar logado
+  if (requiresAuth && !auth.user) {
+    return next({ name: 'login' })
+  }
+
+  // valida role
   if (
-    auth.token &&
-    (to.name === 'login' || to.name === 'register')
+    allowedRoles &&
+    auth.user &&
+    !allowedRoles.includes(auth.user.role_id)
   ) {
     return next({ name: 'dashboard' })
   }
 
-  // rota pública
-  if (isPublic) {
-    return next()
-  }
-
-  // rota privada sem token
-  if (!auth.token) {
-    return next({ name: 'login' })
-  }
-
   next()
 })
-
 
 export default router

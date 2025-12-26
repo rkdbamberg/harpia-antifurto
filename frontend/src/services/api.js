@@ -1,15 +1,12 @@
-// src/services/api.js
 import axios from 'axios'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/modules/auth/store/authStore'
+import router from '@/router'
 
 const api = axios.create({
   baseURL: 'http://localhost:8000/api',
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  withCredentials: false
 })
 
-// Interceptor de request
 api.interceptors.request.use(config => {
   const auth = useAuthStore()
 
@@ -20,18 +17,15 @@ api.interceptors.request.use(config => {
   return config
 })
 
-// Interceptor de response (opcional)
 api.interceptors.response.use(
   response => response,
   error => {
-    if (
-      error.response &&
-      error.response.status === 401 &&
-      !window.location.pathname.includes('/login')
-    ) {
+    if (error.response?.status === 401) {
       const auth = useAuthStore()
       auth.logout()
+      router.push({ name: 'login' })
     }
+
     return Promise.reject(error)
   }
 )
