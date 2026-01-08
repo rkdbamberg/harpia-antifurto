@@ -1,16 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
-import DefaultLayout from '@/layouts/DefaultLayout.vue'
+// Layouts
 import BaseLayout from '@/layouts/BaseLayout.vue'
+import DefaultLayout from '@/layouts/DefaultLayout.vue'
 
-// Views
+// Views públicas
 import Home from '@/views/Home.vue'
 import Login from '@/views/Login.vue'
 import Register from '@/views/Register.vue'
+
+// Views privadas
 import Dashboard from '@/pages/Dashboard.vue'
 
+// Rotas de módulos
+import profileRoutes from '@/modules/profile/routes'
+
 const routes = [
+  /**
+   * =========================
+   * 🌍 ROTAS PÚBLICAS
+   * =========================
+   */
   {
     path: '/',
     component: BaseLayout,
@@ -23,6 +34,7 @@ const routes = [
       }
     ]
   },
+
   {
     path: '/login',
     component: BaseLayout,
@@ -35,6 +47,7 @@ const routes = [
       }
     ]
   },
+
   {
     path: '/register',
     component: BaseLayout,
@@ -47,16 +60,36 @@ const routes = [
       }
     ]
   },
+
+  /**
+   * =========================
+   * 🔐 ROTAS PRIVADAS
+   * =========================
+   */
   {
-    path: '/dashboard',
+    path: '/',
     component: DefaultLayout,
     children: [
       {
-        path: '',
+        path: 'dashboard',
         name: 'dashboard',
-        component: Dashboard
-      }
+        component: Dashboard,
+        meta: { requiresAuth: true }
+      },
+
+      // 👇 ROTAS DO MÓDULO PROFILE
+      ...profileRoutes
     ]
+  },
+
+  /**
+   * =========================
+   * ❌ FALLBACK (404)
+   * =========================
+   */
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/dashboard'
   }
 ]
 
@@ -65,22 +98,29 @@ const router = createRouter({
   routes
 })
 
+/**
+ * =========================
+ * 🔒 GUARD GLOBAL
+ * =========================
+ */
 router.beforeEach((to, from, next) => {
   const auth = useAuthStore()
 
-  const isPublic = to.matched.some(r => r.meta.public)
-  const requiresAuth = to.matched.some(r => r.meta.requiresAuth)
+  const isPublic = to.matched.some(route => route.meta.public)
+  const requiresAuth = to.matched.some(route => route.meta.requiresAuth)
   const allowedRoles = to.meta.roles
 
   // rota pública
-  if (isPublic) return next()
+  if (isPublic) {
+    return next()
+  }
 
-  // precisa estar logado
+  // rota protegida e usuário não logado
   if (requiresAuth && !auth.user) {
     return next({ name: 'login' })
   }
 
-  // valida role
+  // validação de perfil (role)
   if (
     allowedRoles &&
     auth.user &&

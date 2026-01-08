@@ -10,6 +10,7 @@
 
     <!-- Conteúdo principal -->
     <main class="main-content">
+      <BaseAlert />
       <router-view />
     </main>
 
@@ -24,6 +25,7 @@
 <script setup>
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
+import BaseAlert from '@/components/ui/BaseAlert.vue'
 
 const auth = useAuthStore()
 const router = useRouter()

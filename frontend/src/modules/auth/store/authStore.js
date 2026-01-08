@@ -28,17 +28,17 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async fetchUser() {
+    async fetchMe() {
       if (!this.token) return
 
       const { data } = await authService.me()
       this.user = data
     },
 
-    async updateProfile(payload) {
+    /*async updateProfile(payload) {
       const { data } = await authService.updateProfile(payload)
       this.user = data.user
-    },
+    },*/
 
     logout() {
       this.user = null

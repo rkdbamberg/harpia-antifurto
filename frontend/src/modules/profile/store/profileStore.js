@@ -1,28 +1,31 @@
+// src/modules/profile/stores/profile.store.js
+
 import { defineStore } from 'pinia'
-import profileService from '../services/profileService'
+import ProfileService from '@/modules/profile/services/profileService'
+import { useAuthStore } from '@/modules/auth/store/authStore'
 
 export const useProfileStore = defineStore('profile', {
   state: () => ({
-    profile: null,
-    loading: false
+    loading: false,
+    errors: null
   }),
 
   actions: {
-    async loadProfile() {
+    async update(payload) {
       this.loading = true
-      try {
-        const { data } = await profileService.get()
-        this.profile = data
-      } finally {
-        this.loading = false
-      }
-    },
+      this.errors = null
 
-    async updateProfile(payload) {
-      this.loading = true
       try {
-        const { data } = await profileService.update(payload)
-        this.profile = data
+        await ProfileService.update(payload)
+
+        // 🔥 forma correta
+        const authStore = useAuthStore()
+        await authStore.fetchMe()
+
+        return true
+      } catch (e) {
+        this.errors = e.response?.data
+        return false
       } finally {
         this.loading = false
       }

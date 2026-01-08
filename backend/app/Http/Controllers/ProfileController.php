@@ -61,4 +61,45 @@ class ProfileController extends Controller
             'data' => $profile
         ]);
     }
+
+    public function update(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name'         => 'sometimes|string|max:255',
+            'imagem'       => 'nullable|image|max:2048',
+            'nascimento'   => 'nullable|date',
+            'cpf_cnpj'     => 'nullable|string|max:14',
+            'telefone'     => 'nullable|string|max:11',
+            'cep'          => 'nullable|string|max:7',
+            'logradouro'   => 'nullable|string|max:100',
+            'bairro'       => 'nullable|string|max:30',
+            'numero'       => 'nullable|string|max:10',
+            'complemento'  => 'nullable|string|max:30',
+            'cidade_id'    => 'nullable|integer',
+            'estado_id'    => 'nullable|integer',
+            'pais_id'      => 'nullable|integer',
+        ]);
+
+        // atualiza nome do usuário
+        if (isset($data['name'])) {
+            $user->update(['name' => $data['name']]);
+        }
+
+        // upload da imagem
+        if ($request->hasFile('imagem')) {
+            $data['imagem'] = $request->file('imagem')
+                ->store('profiles', 'public');
+        }
+
+        $user->profile()->updateOrCreate(
+            ['user_id' => $user->id],
+            $data
+        );
+
+        // retorna o /me atualizado
+        return app(AuthController::class)->me($request);
+    }
+
 }

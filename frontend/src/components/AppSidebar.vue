@@ -15,7 +15,7 @@
       <li v-if="auth.user?.role_id >= 2">Notícias</li>
 
       <li class="nav-item">
-        <router-link to="/" class="nav-link">🏠 Início</router-link>
+        <router-link to="/dashboard" class="nav-link">🏠 Início</router-link>
       </li>
 
       <li class="nav-item">

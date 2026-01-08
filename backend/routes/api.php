@@ -10,20 +10,20 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/me', [AuthController::class, 'me']);
-    Route::put('/me', [ProfileController::class, 'update']);
 
+    Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
 
     Route::middleware('role:admin')->group(function () {
         Route::apiResource('users', UserController::class);
     });
 
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::get('/profile', [ProfileController::class, 'show']);
 });
 
-Route::get('/test-token', function () {
+/*Route::get('/test-token', function () {
     
     $user = \App\Models\User::first();
 
@@ -33,4 +33,5 @@ Route::get('/test-token', function () {
         'traits' => class_uses($user),
     ];
 
-});
+});*/
+

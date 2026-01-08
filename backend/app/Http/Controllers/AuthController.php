@@ -77,10 +77,12 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        return ApiResponse::success(
-            $request->user(),
-            'Usuário autenticado'
-        );
+        $user = $request->user()->load('profile');
+        $user->photo = $user->profile?->imagem
+            ? asset('storage/' . $user->profile->imagem)
+            : asset('images/avatar-default.png');
+
+        return response()->json($user);
     }
 
     /**

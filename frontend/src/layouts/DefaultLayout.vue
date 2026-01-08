@@ -8,6 +8,7 @@
     <div class="flex-grow-1 main-content">
       <AppHeader />
       <div class="container py-4">
+        <BaseAlert />
         <router-view />
       </div>
     </div>
@@ -19,6 +20,8 @@
 import AppHeader from '../components/AppHeader.vue'
 import AppSidebar from '../components/AppSidebar.vue'
 
+import BaseAlert from '@/components/ui/BaseAlert.vue'
+
 import { onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -28,6 +31,9 @@ onMounted(() => {
   if (auth.token && !auth.user) {
     auth.fetchUser()
   }
+
+  console.log('Layout montou')
+  console.log(auth)
 })
 </script>
 

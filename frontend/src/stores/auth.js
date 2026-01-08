@@ -20,14 +20,18 @@ export const useAuthStore = defineStore('auth', {
 
       this.loading = true
       try {
-        const { data } = await api.get('/me')
+        const res = await api.get('/me')
+        const payload = res.data
 
-        if (data.success) {
-          this.user = data.data
+        // aceitar ambos formatos: { success: true, data: {...} } ou {...user...}
+        if (payload && payload.success && payload.data) {
+          this.user = payload.data
+        } else if (payload) {
+          this.user = payload
         }
       } catch (e) {
         //this.logout()
-        console.warn('Falha ao recuperar usuário')
+        console.warn('Falha ao recuperar usuário', e)
       } finally {
         this.loading = false
       }
