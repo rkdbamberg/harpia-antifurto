@@ -1,4 +1,4 @@
-// src/modules/users/stores/user.store.js
+// src/modules/users/stores/userStore.js
 import { defineStore } from 'pinia'
 import userService from '../services/userService'
 

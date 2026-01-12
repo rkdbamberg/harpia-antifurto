@@ -52,7 +52,7 @@
 <script setup>
 import { reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user.store'
+import { useUserStore } from '@/modules/users/store/userStore'
 import api from '@/services/api'
 
 const store = useUserStore()

@@ -15,6 +15,7 @@ import Dashboard from '@/pages/Dashboard.vue'
 
 // Rotas de módulos
 import profileRoutes from '@/modules/profile/routes'
+import usersRoutes from '@/modules/users/routes'
 
 const routes = [
   /**
@@ -78,7 +79,9 @@ const routes = [
       },
 
       // 👇 ROTAS DO MÓDULO PROFILE
-      ...profileRoutes
+      ...profileRoutes,
+      // 👇 ROTAS DO MÓDULO USERS
+      ...usersRoutes
     ]
   },
 

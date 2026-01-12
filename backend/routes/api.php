@@ -17,7 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
 
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:1')->group(function () {
         Route::apiResource('users', UserController::class);
     });
 

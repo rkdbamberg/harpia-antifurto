@@ -1,6 +1,7 @@
 <script setup>
-  import { useAuthStore } from '@/stores/auth'
-  const auth = useAuthStore()
+import { useAuthStore } from '@/modules/auth/store/authStore'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+const auth = useAuthStore()
 </script>
 
 <template>
@@ -10,35 +11,23 @@
 
     <ul class="nav flex-column">
 
-      <li v-if="auth.user?.role_id === 1">Admin</li>
-
-      <li v-if="auth.user?.role_id >= 2">Notícias</li>
-
       <li class="nav-item">
-        <router-link to="/dashboard" class="nav-link">🏠 Início</router-link>
+        <router-link to="/dashboard" class="nav-link">
+          <BaseIcon name="house" class="me-2" /> Dashboard
+        </router-link>
       </li>
 
-      <li class="nav-item">
+      <li v-if="auth.user?.role_id >= 2" class="nav-item">
         <router-link to="/noticias" class="nav-link">📰 Notícias</router-link>
       </li>
 
-      <li class="nav-item">
-        <router-link to="/usuarios" class="nav-link">👤 Usuários</router-link>
+      <li v-if="auth.user?.role_id === 1" class="nav-item">
+        <router-link to="/users" class="nav-link">
+          <BaseIcon name="people" class="me-2" /> Usuários
+        </router-link>
       </li>
 
     </ul>
 
   </div>
 </template>
-
-<style scoped>
-.nav-link {
-  color: #333;
-  padding: 8px 0;
-}
-
-.nav-link:hover {
-  color: #0d6efd;
-  text-decoration: none;
-}
-</style>

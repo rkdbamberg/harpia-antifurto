@@ -4,7 +4,7 @@
       <h4>Usuários</h4>
 
       <RouterLink
-        to="/usuarios/novo"
+        to="/users/novo"
         class="btn btn-primary"
       >
         Novo Usuário
@@ -17,6 +17,7 @@
           <th>Nome</th>
           <th>Email</th>
           <th>Perfil</th>
+          <th>Status</th>
           <th width="150">Ações</th>
         </tr>
       </thead>
@@ -25,10 +26,11 @@
         <tr v-for="user in store.users" :key="user.id">
           <td>{{ user.name }}</td>
           <td>{{ user.email }}</td>
-          <td>{{ user.perfil?.nome }}</td>
+          <td>{{ user.role.nome }}</td>
+          <td>{{ user.status.nome }}</td>
           <td>
             <RouterLink
-              :to="`/usuarios/${user.id}/editar`"
+              :to="`/users/${user.id}/editar`"
               class="btn btn-sm btn-warning me-2"
             >
               Editar
@@ -49,7 +51,7 @@
 
 <script setup>
 import { onMounted } from 'vue'
-import { useUserStore } from '../stores/user.store'
+import { useUserStore } from '../store/userStore'
 
 const store = useUserStore()
 

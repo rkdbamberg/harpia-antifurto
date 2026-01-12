@@ -1,13 +1,11 @@
-import BaseLayout from '@/layouts/BaseLayout.vue'
 import UserList from './views/UserList.vue'
 import UserForm from './views/UserForm.vue'
-import Profile from './views/Profile.vue'
+import Profile from '../profile/views/Profile.vue'
 
 export default [
   {
-    path: '/users',
-    component: BaseLayout,
-    meta: { requiresAuth: true, roles: [1] }, // admin
+    path: 'users',
+    meta: { requiresAuth: true, roles: [1] },
     children: [
       {
         path: '',
@@ -28,8 +26,7 @@ export default [
   },
 
   {
-    path: '/profile',
-    component: BaseLayout,
+    path: 'profile',
     meta: { requiresAuth: true },
     children: [
       {
