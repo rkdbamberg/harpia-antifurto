@@ -2,8 +2,8 @@
 import api from '@/services/api'
 
 export default {
-  list() {
-    return api.get('/users')
+  list(params = {}) {
+    return api.get('/users', { params })
   },
 
   get(id) {

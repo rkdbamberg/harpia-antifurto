@@ -24,7 +24,6 @@ export default [
       }
     ]
   },
-
   {
     path: 'profile',
     meta: { requiresAuth: true },

@@ -106,26 +106,37 @@ const router = createRouter({
  * 🔒 GUARD GLOBAL
  * =========================
  */
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
 
-  const isPublic = to.matched.some(route => route.meta.public)
-  const requiresAuth = to.matched.some(route => route.meta.requiresAuth)
-  const allowedRoles = to.meta.roles
+  const isPublic = to.matched.some(r => r.meta.public)
+  const requiresAuth = to.matched.some(r => r.meta.requiresAuth)
+
+  const allowedRoles = to.matched
+    .flatMap(r => r.meta.roles || [])
+
+  console.log('ROTA:', to.fullPath)
+  console.log('ROLES DA ROTA:', allowedRoles)
+  console.log('ROLE DO USER:', auth.user?.role_id)  
 
   // rota pública
   if (isPublic) {
     return next()
   }
 
-  // rota protegida e usuário não logado
+  // rota protegida e sem usuário
   if (requiresAuth && !auth.user) {
-    return next({ name: 'login' })
+    try {
+      // 👇 tenta carregar o usuário ANTES de validar role
+      await auth.fetchMe()
+    } catch (e) {
+      return next({ name: 'login' })
+    }
   }
 
-  // validação de perfil (role)
+  // agora sim valida role
   if (
-    allowedRoles &&
+    allowedRoles.length &&
     auth.user &&
     !allowedRoles.includes(auth.user.role_id)
   ) {
@@ -134,5 +145,6 @@ router.beforeEach((to, from, next) => {
 
   next()
 })
+
 
 export default router
