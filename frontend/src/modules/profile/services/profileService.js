@@ -6,7 +6,7 @@ export default {
   },
 
   update(data) {
-    return api.put('/profile', data, {
+    return api.post('/profile', data, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }

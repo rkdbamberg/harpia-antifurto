@@ -3,17 +3,137 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserProfile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller{
 
-    public function index()
+    public function index(Request $request)
     {
         if (auth()->user()->role_id !== 1) {
             abort(403);
         }
 
-        return User::with('role')->with('status')->paginate();
+        $query = User::with('role')->with('status')->limit(100);
+
+        // 🔍 filtros
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        if ($request->filled('email')) {
+            $query->where('email', 'like', '%' . $request->email . '%');
+        }
+
+        $users = $query->paginate(
+            $request->get('per_page', 10)
+        );
+
+        return $users;
     }
-    
+
+    public function show($id)
+    {
+        if (auth()->user()->role_id !== 1) {
+            abort(403);
+        }
+
+        $user = User::with('role', 'status', 'profile')->findOrFail($id);
+        return $user;
+    }
+
+    public function store(Request $request)
+    {
+        if (auth()->user()->role_id !== 1) {
+            abort(403);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+            'role_id' => 'required|exists:roles,id',
+            'cpf_cnpj' => 'nullable|string',
+            'telefone' => 'nullable|string',
+            'cep' => 'nullable|string',
+            'logradouro' => 'nullable|string',
+            'numero' => 'nullable|string',
+            'bairro' => 'nullable|string',
+            'cidade' => 'nullable|string',
+            'estado_id' => 'nullable',
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role_id' => $request->role_id,
+            'status_id' => 2, // ativo
+        ]);
+
+        UserProfile::create([
+            'user_id' => $user->id,
+            'cpf_cnpj' => $request->cpf_cnpj,
+            'telefone' => $request->telefone,
+            'cep' => $request->cep,
+            'logradouro' => $request->logradouro,
+            'numero' => $request->numero,
+            'bairro' => $request->bairro,
+            'cidade' => $request->cidade,
+            'estado_id' => $request->estado_id,
+        ]);
+
+        return $user->load('profile');
+    }
+
+    public function update(Request $request, $id)
+    {
+        if (auth()->user()->role_id !== 1) {
+            abort(403);
+        }
+
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'password' => 'nullable|string|min:8',
+            'role_id' => 'required|exists:roles,id',
+            'cpf_cnpj' => 'nullable|string',
+            'telefone' => 'nullable|string',
+            'cep' => 'nullable|string',
+            'logradouro' => 'nullable|string',
+            'numero' => 'nullable|string',
+            'bairro' => 'nullable|string',
+            'cidade' => 'nullable|string',
+            'estado_id' => 'nullable',
+        ]);
+
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'role_id' => $request->role_id,
+        ]);
+
+        if ($request->filled('password')) {
+            $user->update(['password' => Hash::make($request->password)]);
+        }
+
+        $profile = $user->profile ?? new UserProfile(['user_id' => $user->id]);
+        $profile->fill([
+            'cpf_cnpj' => $request->cpf_cnpj,
+            'telefone' => $request->telefone,
+            'cep' => $request->cep,
+            'logradouro' => $request->logradouro,
+            'numero' => $request->numero,
+            'bairro' => $request->bairro,
+            'cidade' => $request->cidade,
+            'estado_id' => $request->estado_id,
+        ]);
+        $profile->save();
+
+        return $user->load('profile');
+    }
 
 }     

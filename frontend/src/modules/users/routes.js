@@ -13,12 +13,12 @@ export default [
         component: UserList
       },
       {
-        path: 'create',
+        path: 'novo',
         name: 'users.create',
         component: UserForm
       },
       {
-        path: ':id/edit',
+        path: ':id/editar',
         name: 'users.edit',
         component: UserForm
       }

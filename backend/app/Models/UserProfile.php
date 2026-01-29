@@ -26,4 +26,20 @@ class UserProfile extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Relacionamentos
+    public function cidade()
+    {
+        return $this->belongsTo(Cidade::class);
+    }
+
+    public function estado()
+    {
+        return $this->belongsTo(Estado::class);
+    }
+
+    public function pais()
+    {
+        return $this->belongsTo(Pais::class);
+    }
 }

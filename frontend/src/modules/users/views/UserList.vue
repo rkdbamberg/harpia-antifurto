@@ -4,7 +4,7 @@
       <h4>Usuários</h4>
 
       <RouterLink
-        to="/users/novo"
+        :to="{ name: 'users.create' }"
         class="btn btn-primary"
       >
         Novo Usuário
@@ -30,7 +30,7 @@
           <td>{{ user.status.nome }}</td>
           <td>
             <RouterLink
-              :to="`/users/${user.id}/editar`"
+              :to="{ name: 'users.edit', params: { id: user.id } }"
               class="btn btn-sm btn-warning me-2"
             >
               Editar
