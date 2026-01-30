@@ -8,7 +8,7 @@
       @submit="submit"
     >
       <template #actions>
-        <BaseButton icon="save" :loading="loading">
+        <BaseButton  type="submit" icon="save" :loading="loading">
           Salvar
         </BaseButton>
       </template>

@@ -2,7 +2,7 @@
   <nav class="navbar navbar-light bg-white shadow-sm px-3 d-flex justify-content-between">
     <!-- Título -->
     <span class="navbar-brand mb-0 h5">
-      SGAN - Sistema de Gerenciamento e Avaliação de Notícias
+      STP_VL - Starter Pack (Vue3 + Laravel)
     </span>
 
     <!-- Avatar Dropdown -->

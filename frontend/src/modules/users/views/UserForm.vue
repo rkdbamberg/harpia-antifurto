@@ -16,10 +16,10 @@
         <div class="row">
           <div class="col-md-4 mb-3">
             <label>Perfil</label>
-            <select v-model="form.perfil_id" class="form-control">
+            <select v-model="form.role_id" class="form-control">
               <option value="">Selecione</option>
-              <option v-for="p in perfis" :key="p.id" :value="p.id">
-                {{ p.nome }}
+              <option v-for="r in roles" :key="r.id" :value="r.id">
+                {{ r.nome }}
               </option>
             </select>
           </div>
@@ -39,7 +39,7 @@
       </template>
 
       <template #actions>
-        <BaseButton icon="save" :loading="loading">
+        <BaseButton  type="submit" icon="save" :loading="loading">
           Salvar
         </BaseButton>
       </template>
@@ -74,7 +74,7 @@ const form = reactive({
   password: '',
 
   // admin
-  perfil_id: '',
+  role_id: '',
   status_id: '',
 
   // profile
@@ -93,15 +93,15 @@ const form = reactive({
 /**
  * Combos admin
  */
-const perfis = reactive([])
+const roles = reactive([])
 const statusList = reactive([])
 
 /**
  * Load combos
  */
-const loadPerfis = async () => {
-  const { data } = await api.get('/perfis')
-  perfis.splice(0, perfis.length, ...data)
+const loadRoles = async () => {
+  const { data } = await api.get('/roles')
+  roles.splice(0, roles.length, ...data)
 }
 
 const loadStatus = async () => {
@@ -119,7 +119,7 @@ const loadUser = async () => {
 
   form.name = data.name
   form.email = data.email
-  form.perfil_id = data.perfil_id
+  form.role_id = data.role_id
   form.status_id = data.status_id
 
   const profile = data.profile || {}
@@ -143,7 +143,7 @@ const loadUser = async () => {
  */
 onMounted(async () => {
   await Promise.all([
-    loadPerfis(),
+    loadRoles(),
     loadStatus(),
   ])
 
@@ -173,11 +173,17 @@ const submit = async (data) => {
       }
     }
 
+    cleaned.pais_id = cleaned.pais_id ? Number(cleaned.pais_id) : null
+    cleaned.estado_id = cleaned.estado_id ? Number(cleaned.estado_id) : null
+    cleaned.cidade_id = cleaned.cidade_id ? Number(cleaned.cidade_id) : null
+
     if (isEdit.value) {
       await api.put(`/users/${route.params.id}`, cleaned)
     } else {
       await api.post('/users', cleaned)
     }
+
+    console.log('SALVANDO cleaned:', cleaned)
 
     alert.success('Usuário salvo com sucesso')
     router.push('/users')

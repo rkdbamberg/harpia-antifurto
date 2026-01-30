@@ -60,8 +60,9 @@ class UserController extends Controller{
             'logradouro' => 'nullable|string',
             'numero' => 'nullable|string',
             'bairro' => 'nullable|string',
-            'cidade' => 'nullable|string',
+            'cidade_id' => 'nullable',
             'estado_id' => 'nullable',
+            'pais_id' => 'nullable'
         ]);
 
         $user = User::create([
@@ -80,8 +81,9 @@ class UserController extends Controller{
             'logradouro' => $request->logradouro,
             'numero' => $request->numero,
             'bairro' => $request->bairro,
-            'cidade' => $request->cidade,
+            'cidade_id' => $request->cidade_id,
             'estado_id' => $request->estado_id,
+            'pais_id' => $request->pais_id,
         ]);
 
         return $user->load('profile');
@@ -106,8 +108,9 @@ class UserController extends Controller{
             'logradouro' => 'nullable|string',
             'numero' => 'nullable|string',
             'bairro' => 'nullable|string',
-            'cidade' => 'nullable|string',
+            'cidade_id' => 'nullable',
             'estado_id' => 'nullable',
+            'pais_id' => 'nullable'
         ]);
 
         $user->update([
@@ -128,8 +131,9 @@ class UserController extends Controller{
             'logradouro' => $request->logradouro,
             'numero' => $request->numero,
             'bairro' => $request->bairro,
-            'cidade' => $request->cidade,
+            'cidade_id' => $request->cidade_id,
             'estado_id' => $request->estado_id,
+            'pais_id' => $request->pais_id,
         ]);
         $profile->save();
 
