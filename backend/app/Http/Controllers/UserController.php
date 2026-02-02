@@ -54,15 +54,20 @@ class UserController extends Controller{
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'role_id' => 'required|exists:roles,id',
+
             'cpf_cnpj' => 'nullable|string',
             'telefone' => 'nullable|string',
             'cep' => 'nullable|string',
             'logradouro' => 'nullable|string',
             'numero' => 'nullable|string',
             'bairro' => 'nullable|string',
-            'cidade_id' => 'nullable',
-            'estado_id' => 'nullable',
-            'pais_id' => 'nullable'
+
+            'nascimento' => 'nullable|date',
+
+            'cidade_id' => 'nullable|integer',
+            'estado_id' => 'nullable|integer|exists:estados,id',
+            'pais_id'   => 'nullable|integer|exists:paises,id',
+
         ]);
 
         $user = User::create([
@@ -73,6 +78,10 @@ class UserController extends Controller{
             'status_id' => 2, // ativo
         ]);
 
+        $paisId   = $request->pais_id ? (int) $request->pais_id : null;
+        $estadoId = $request->estado_id ? (int) $request->estado_id : null;
+        $cidadeId = $request->cidade_id ? (int) $request->cidade_id : null;
+
         UserProfile::create([
             'user_id' => $user->id,
             'cpf_cnpj' => $request->cpf_cnpj,
@@ -81,9 +90,10 @@ class UserController extends Controller{
             'logradouro' => $request->logradouro,
             'numero' => $request->numero,
             'bairro' => $request->bairro,
-            'cidade_id' => $request->cidade_id,
-            'estado_id' => $request->estado_id,
-            'pais_id' => $request->pais_id,
+            'nascimento' => $request->nascimento,
+            'cidade_id' => $cidadeId,
+            'estado_id' => $estadoId,
+            'pais_id' => $paisId,
         ]);
 
         return $user->load('profile');
@@ -108,9 +118,10 @@ class UserController extends Controller{
             'logradouro' => 'nullable|string',
             'numero' => 'nullable|string',
             'bairro' => 'nullable|string',
-            'cidade_id' => 'nullable',
-            'estado_id' => 'nullable',
-            'pais_id' => 'nullable'
+            'nascimento' => 'nullable|date',
+            'cidade_id' => 'nullable|integer',
+            'estado_id' => 'nullable|integer|exists:estados,id',
+            'pais_id' => 'nullable|integer|exists:paises,id'
         ]);
 
         $user->update([
@@ -131,6 +142,7 @@ class UserController extends Controller{
             'logradouro' => $request->logradouro,
             'numero' => $request->numero,
             'bairro' => $request->bairro,
+            'nascimento' => $request->nascimento,
             'cidade_id' => $request->cidade_id,
             'estado_id' => $request->estado_id,
             'pais_id' => $request->pais_id,

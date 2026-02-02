@@ -50,6 +50,9 @@ const form = reactive({
   bairro: '',
   numero: '',
   complemento: '',
+
+  nascimento: '',
+
   pais_id: '',
   estado_id: '',
   cidade_id: '',
@@ -78,6 +81,7 @@ const populateForm = () => {
     bairro: profile.bairro ?? '',
     numero: profile.numero ?? '',
     complemento: profile.complemento ?? '',
+    nascimento: (profile.nascimento ?? '').slice(0, 10),
     pais_id: profile.pais_id ?? '',
     estado_id: profile.estado_id ?? '',
     cidade_id: profile.cidade_id ?? '',

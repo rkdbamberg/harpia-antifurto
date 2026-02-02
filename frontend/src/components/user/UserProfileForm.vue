@@ -26,6 +26,11 @@
           </div>
 
           <div class="col-md-4 mb-3">
+            <label>Nascimento</label>
+            <input v-model="form.nascimento" type="date" class="form-control" />
+          </div>
+
+          <div class="col-md-4 mb-3">
             <label>CPF/CNPJ</label>
             <input
               v-model="form.cpf_cnpj"
@@ -110,7 +115,7 @@
       </div>
     </div>
 
-    <!-- Campos extras (Admin: perfil/status) -->
+    <!-- Campos extras (Admin: role/status etc.) -->
     <slot name="extra-fields" />
 
     <!-- Ações -->
@@ -126,6 +131,21 @@ import api from '@/services/api'
 import avatarDefault from '@/assets/avatar-default.png'
 import { formatCPFValue, formatPhoneValue, formatCEPValue } from '@/utils/formatters'
 
+const normalizeIds = () => {
+  form.pais_id = form.pais_id ? Number(form.pais_id) : ''
+  form.estado_id = form.estado_id ? Number(form.estado_id) : ''
+  form.cidade_id = form.cidade_id ? Number(form.cidade_id) : ''
+}
+
+const normalizeNascimento = () => {
+  if (!form.nascimento) return
+
+  // Se vier como ISO/datetime, corta para YYYY-MM-DD
+  if (typeof form.nascimento === 'string' && form.nascimento.length >= 10) {
+    form.nascimento = form.nascimento.slice(0, 10)
+  }
+}
+
 const props = defineProps({
   modelValue: { type: Object, required: true },
   showAvatar: { type: Boolean, default: false },
@@ -135,43 +155,29 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'submit'])
 
 /**
- * Local form (cópia mutável do v-model)
+ * Local form (mutável)
  */
-const form = reactive({
-  ...props.modelValue,
-})
+const form = reactive({ ...props.modelValue })
+
+const syncing = ref(false)
 
 watch(
   () => props.modelValue,
-  (v) => Object.assign(form, v || {}),
+  (v) => {
+    syncing.value = true
+    Object.assign(form, v || {})
+    normalizeIds()
+    normalizeNascimento()
+    syncing.value = false
+  },
   { deep: true, immediate: true }
 )
 
 watch(
-  () => [props.modelValue?.pais_id, props.modelValue?.estado_id],
-  async ([paisId, estadoId]) => {
-    // só hidrata depois que paises já carregaram
-    if (!readyPaises.value) return
-
-    // se vierem ids (edição), carrega combos para o select mostrar selecionado
-    if (paisId) {
-      await loadEstados(paisId)
-    } else {
-      estados.value = []
-    }
-
-    if (estadoId) {
-      await loadCidades(estadoId)
-    } else {
-      cidades.value = []
-    }
-  },
-  { immediate: true }
-)
-
-watch(
   form,
-  () => emit('update:modelValue', { ...form }),
+  () => {
+    if (!syncing.value) emit('update:modelValue', { ...form })
+  },
   { deep: true }
 )
 
@@ -181,12 +187,7 @@ watch(
 const paises = ref([])
 const estados = ref([])
 const cidades = ref([])
-
-/**
- * Aux CEP
- */
-const cepUF = ref(null)
-const cepCidadeIbge = ref(null)
+const readyPaises = ref(false)
 
 /**
  * Avatar
@@ -201,123 +202,179 @@ const onAvatarChange = (e) => {
 }
 
 /**
- * Máscaras (rodando no INPUT)
+ * Máscaras
  */
-const onCpfCnpjInput = (e) => {
-  form.cpf_cnpj = formatCPFValue(e.target.value)
-}
-
-const onPhoneInput = (e) => {
-  form.telefone = formatPhoneValue(e.target.value)
-}
-
-const onCepInput = (e) => {
-  form.cep = formatCEPValue(e.target.value)
-}
+const onCpfCnpjInput = (e) => (form.cpf_cnpj = formatCPFValue(e.target.value))
+const onPhoneInput = (e) => (form.telefone = formatPhoneValue(e.target.value))
+const onCepInput = (e) => (form.cep = formatCEPValue(e.target.value))
 
 /**
  * Loads
  */
-const readyPaises = ref(false)
-
 const loadPaises = async () => {
   const { data } = await api.get('/paises')
   paises.value = data
   readyPaises.value = true
 }
 
+const loadEstados = async (paisId) => {
+  if (!paisId) {
+    estados.value = []
+    return
+  }
+  const { data } = await api.get(`/paises/${paisId}/estados`)
+  estados.value = data
+}
+
+const loadCidades = async (estadoId) => {
+  if (!estadoId) {
+    cidades.value = []
+    return
+  }
+  const { data } = await api.get(`/estados/${estadoId}/cidades`)
+  cidades.value = data
+
+  normalizeIds()
+}
+
 /**
- * CEP
+ * Hidrata combos quando abre em edição
+ */
+const hydrate = async () => {
+  if (!readyPaises.value) return
+
+  syncing.value = true
+  await loadEstados(form.pais_id)
+  await loadCidades(form.estado_id)
+  syncing.value = false
+}
+
+/**
+ * Quando o pai seta ids depois (ex.: loadUser no UserForm),
+ * precisamos hidratar os combos para o select exibir selecionado.
+ */
+watch(
+  () => [props.modelValue?.pais_id, props.modelValue?.estado_id],
+  async () => {
+    await hydrate()
+  },
+  { immediate: true }
+)
+
+/**
+ * Watchers de seleção manual
+ * - se usuário mudou país, carrega estados e limpa dependências
+ * - se usuário mudou estado, carrega cidades e limpa cidade
+ */
+watch(() => form.pais_id, async (paisId, old) => {
+  if (!readyPaises.value) return
+  if (paisId === old) return
+
+  // ✅ se veio do banco/hydrate, não apaga estado/cidade
+  if (syncing.value) {
+    await loadEstados(paisId)
+    return
+  }
+
+  // ✅ mudança manual: reseta dependências
+  form.estado_id = ''
+  form.cidade_id = ''
+  await loadEstados(paisId)
+  cidades.value = []
+})
+
+watch(() => form.estado_id, async (estadoId, old) => {
+  if (estadoId === old) return
+
+  // ✅ se veio do banco/hydrate, não apaga cidade
+  if (syncing.value) {
+    await loadCidades(estadoId)
+    return
+  }
+
+  // ✅ mudança manual: reseta cidade
+  form.cidade_id = ''
+  await loadCidades(estadoId)
+})
+
+// aplica máscara no CEP também quando vier do backend (edição) ou via populate
+watch(
+  () => form.cep,
+  (v) => {
+    if (!v) return
+    const masked = formatCEPValue(String(v))
+    if (masked !== v) form.cep = masked
+  }
+)
+
+watch(
+  () => form.cpf_cnpj,
+  (v) => {
+    if (!v) return
+    const masked = formatCPFValue(String(v))
+    if (masked !== v) form.cpf_cnpj = masked
+  }
+)
+
+watch(
+  () => form.telefone,
+  (v) => {
+    if (!v) return
+    const masked = formatPhoneValue(String(v))
+    if (masked !== v) form.telefone = masked
+  }
+)
+
+/**
+ * CEP: orquestra o carregamento completo (sem depender dos watchers)
  */
 const fetchCEP = async () => {
   const cep = (form.cep || '').replace(/\D/g, '')
   if (cep.length !== 8) return
+  if (!readyPaises.value) return
 
   try {
     const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
     const data = await res.json()
-
     if (data.erro) return
 
     form.logradouro = data.logradouro ?? ''
     form.bairro = data.bairro ?? ''
 
     // Brasil fixo
-    const brasil = paises.value.find(p => p.codigo === 'BR')
-    if (brasil) form.pais_id = brasil.id
+    const brasil = paises.value.find((p) => p.codigo === 'BR')
+    if (!brasil) return
 
-    cepUF.value = data.uf
-    cepCidadeIbge.value = data.ibge
+    // 1) país
+    form.pais_id = brasil.id
+
+    // 2) estados do país
+    await loadEstados(form.pais_id)
+
+    // 3) selecionar estado pela UF
+    const estado = estados.value.find((e) => e.uf === data.uf)
+    if (estado) {
+      form.estado_id = estado.id
+
+      // 4) cidades do estado
+      await loadCidades(form.estado_id)
+
+      // 5) cidade_id = IBGE (id da sua tabela)
+      if (data.ibge) {
+        form.cidade_id = Number(data.ibge)
+      }
+    }
   } catch (e) {
     console.error('Erro ao buscar CEP', e)
   }
 }
-
-const loadEstados = async (paisId) => {
-  if (!paisId) { estados.value = []; return }
-  const { data } = await api.get(`/paises/${paisId}/estados`)
-  estados.value = data
-}
-
-const loadCidades = async (estadoId) => {
-  if (!estadoId) { cidades.value = []; return }
-  const { data } = await api.get(`/estados/${estadoId}/cidades`)
-  cidades.value = data
-}
-
-const hydrateCombosFromValues = async () => {
-  // precisa de paises carregados primeiro
-  await loadEstados(form.pais_id)
-  await loadCidades(form.estado_id)
-}
-
-/**
- * Watch: País -> Estados
- */
-watch(() => form.pais_id, async (paisId) => {
-  form.estado_id = ''
-  form.cidade_id = ''
-  estados.value = []
-  cidades.value = []
-
-  if (!paisId) return
-
-  const { data } = await api.get(`/paises/${paisId}/estados`)
-  estados.value = data
-
-  // se CEP trouxe uf, seleciona
-  if (cepUF.value) {
-    const estado = estados.value.find(e => e.uf === cepUF.value)
-    if (estado) form.estado_id = estado.id
-  }
-})
-
-/**
- * Watch: Estado -> Cidades
- */
-watch(() => form.estado_id, async (estadoId) => {
-  form.cidade_id = ''
-  cidades.value = []
-
-  if (!estadoId) return
-
-  const { data } = await api.get(`/estados/${estadoId}/cidades`)
-  cidades.value = data
-
-  // se CEP trouxe IBGE e o ID da cidade é o IBGE:
-  if (cepCidadeIbge.value) {
-    form.cidade_id = cepCidadeIbge.value
-    cepCidadeIbge.value = null
-    cepUF.value = null
-  }
-})
 
 /**
  * Init
  */
 onMounted(async () => {
   await loadPaises()
-  await hydrateCombosFromValues()
+  await hydrate()
 })
 
 const emitSubmit = () => emit('submit', { ...form })

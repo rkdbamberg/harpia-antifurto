@@ -17,6 +17,9 @@ import Dashboard from '@/pages/Dashboard.vue'
 import profileRoutes from '@/modules/profile/routes'
 import usersRoutes from '@/modules/users/routes'
 
+import AwaitingApproval from '@/views/AwaitingApproval.vue'
+import AccessBlocked from '@/views/AccessBlocked.vue'
+
 const routes = [
   /**
    * =========================
@@ -62,6 +65,32 @@ const routes = [
     ]
   },
 
+  {
+    path: '/aguardando-liberacao',
+    component: BaseLayout,
+    children: [
+      {
+        path: '',
+        name: 'awaiting-approval',
+        component: AwaitingApproval,
+        meta: { public: true }
+      }
+    ]
+  },
+
+  {
+    path: '/acesso-bloqueado',
+    component: BaseLayout,
+    children: [
+      {
+        path: '',
+        name: 'access-blocked',
+        component: AccessBlocked,
+        meta: { public: true }
+      }
+    ]
+  },
+
   /**
    * =========================
    * 🔐 ROTAS PRIVADAS
@@ -92,7 +121,7 @@ const routes = [
    */
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/dashboard'
+    redirect: '/'
   }
 ]
 
@@ -106,33 +135,61 @@ const router = createRouter({
  * 🔒 GUARD GLOBAL
  * =========================
  */
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
 
   const isPublic = to.matched.some(route => route.meta.public)
   const requiresAuth = to.matched.some(route => route.meta.requiresAuth)
-  const allowedRoles = to.meta.roles
+  const allowedRoles = to.matched
+    .map(r => r.meta.roles)
+    .find(v => Array.isArray(v) && v.length)
 
-  // rota pública
-  if (isPublic) {
-    return next()
+  // ✅ rotas públicas sempre liberadas
+  if (isPublic) return next()
+
+  // ✅ rota privada sem token -> login + redirect
+  if (requiresAuth && !auth.token) {
+    return next({ name: 'login', query: { redirect: to.fullPath } })
   }
 
-  // rota protegida e usuário não logado
-  if (requiresAuth && !auth.user) {
-    return next({ name: 'login' })
+  // ✅ se tem token mas user não carregou, carrega
+  if (requiresAuth && auth.token && !auth.user) {
+    await auth.fetchUser()
+    if (!auth.user) {
+      return next({ name: 'login', query: { redirect: to.fullPath } })
+    }
   }
 
-  // validação de perfil (role)
-  if (
-    allowedRoles &&
-    auth.user &&
-    !allowedRoles.includes(auth.user.role_id)
-  ) {
+  // ✅ valida STATUS do usuário (blindagem)
+  if (requiresAuth && auth.user) {
+    const st = Number(auth.user.status_id)
+
+    // 1 = novo
+    if (st === 1) {
+      // derruba sessão por segurança (evita ficar "meio logado")
+      auth.logout()
+      return next({ name: 'awaiting-approval', query: { email: auth.user.email } })
+    }
+
+    // 3 = bloqueado
+    if (st === 3) {
+      auth.logout()
+      return next({ name: 'access-blocked', query: { code: 'blocked' } })
+    }
+
+    // 4 = excluído
+    if (st === 4) {
+      auth.logout()
+      return next({ name: 'access-blocked', query: { code: 'deleted' } })
+    }
+  }
+
+  // ✅ validação de perfil (role)
+  if (allowedRoles && auth.user && !allowedRoles.includes(auth.user.role_id)) {
     return next({ name: 'dashboard' })
   }
 
-  next()
+  return next()
 })
 
 export default router

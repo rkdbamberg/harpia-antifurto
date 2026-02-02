@@ -16,6 +16,7 @@ class UserProfile extends Model
         'bairro',
         'numero',
         'complemento',
+        'nascimento',
         'cidade_id',
         'estado_id',
         'pais_id',
