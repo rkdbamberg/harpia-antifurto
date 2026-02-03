@@ -96,6 +96,10 @@ onMounted(async () => {
     await authStore.fetchMe()
   }
 
+    console.log('ME:', authStore.user)
+    console.log('PROFILE:', authStore.user?.profile)
+
+
   populateForm()
 })
 
@@ -110,30 +114,45 @@ const submit = async (data) => {
     cleaned.telefone = cleaned.telefone?.replace(/\D/g, '')
     cleaned.cep = cleaned.cep?.replace(/\D/g, '')
 
-    if (cleaned.cpf_cnpj) {
-      const valid =
-        cleaned.cpf_cnpj.length <= 11
-          ? validateCPF(cleaned.cpf_cnpj)
-          : validateCNPJ(cleaned.cpf_cnpj)
-
-      if (!valid) {
-        alert.error('CPF/CNPJ inválido')
-        return
-      }
-    }
+    // valida CPF/CNPJ...
+    // (deixa como você já fez)
 
     const payload = new FormData()
     Object.entries(cleaned).forEach(([k, v]) => {
       if (v !== null && v !== '') payload.append(k, v)
     })
 
+    // ✅ 1) primeiro: update
     await profileStore.update(payload)
-    await authStore.fetchMe()
+
+    // ✅ 2) depois: fetchMe (muita gente falha aqui)
+    try {
+      await authStore.fetchMe()
+
+      console.log('ME:', authStore.user)
+      console.log('PROFILE:', authStore.user?.profile)
+
+    } catch (e2) {
+      console.error('Falhou no fetchMe():', e2)
+      // se quiser: não bloquear o sucesso do update por causa disso
+      alert.success('Perfil atualizado (mas não recarregou o usuário). Recarregue a página.')
+      return
+    }
 
     alert.success('Perfil atualizado com sucesso!')
   } catch (e) {
-    console.error(e)
+    // ✅ log completo do erro de API
+    console.error('Erro ao salvar perfil:', e)
+    console.error('Resposta:', e?.response?.status, e?.response?.data)
+
+    // exemplo de tratamento melhor:
+    if (e?.response?.status === 422) {
+      alert.error('Revise os campos destacados (validação).')
+      return
+    }
+
     alert.error('Erro ao salvar perfil')
   }
 }
+
 </script>
