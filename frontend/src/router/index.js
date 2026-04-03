@@ -78,9 +78,8 @@ const routes = [
         meta: { requiresAuth: true }
       },
 
-      // 👇 ROTAS DO MÓDULO PROFILE
+      // módulos
       ...profileRoutes,
-      // 👇 ROTAS DO MÓDULO USERS
       ...usersRoutes
     ]
   },
@@ -97,7 +96,8 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  // 🔥 ESSA LINHA É O SEGREDO
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes
 })
 
@@ -112,39 +112,37 @@ router.beforeEach(async (to, from, next) => {
   const isPublic = to.matched.some(r => r.meta.public)
   const requiresAuth = to.matched.some(r => r.meta.requiresAuth)
 
-  const allowedRoles = to.matched
-    .flatMap(r => r.meta.roles || [])
+  const allowedRoles = to.matched.flatMap(r => r.meta.roles || [])
 
   console.log('ROTA:', to.fullPath)
   console.log('ROLES DA ROTA:', allowedRoles)
-  console.log('ROLE DO USER:', auth.user?.role_id)  
+  console.log('ROLE DO USER:', auth.user?.role_id)
 
   // rota pública
   if (isPublic) {
     return next()
   }
 
-  // rota protegida e sem usuário
+  // rota protegida sem usuário
   if (requiresAuth && !auth.user) {
     try {
-      // 👇 tenta carregar o usuário ANTES de validar role
       await auth.fetchMe()
     } catch (e) {
       return next({ name: 'login' })
     }
   }
 
-  // agora sim valida role
+  const userRole = Number(auth.user?.role_id)
+
   if (
     allowedRoles.length &&
     auth.user &&
-    !allowedRoles.includes(auth.user.role_id)
+    !allowedRoles.includes(userRole)
   ) {
     return next({ name: 'dashboard' })
   }
 
   next()
 })
-
 
 export default router

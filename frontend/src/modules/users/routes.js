@@ -2,36 +2,40 @@ import UserList from './views/UserList.vue'
 import UserForm from './views/UserForm.vue'
 import Profile from '../profile/views/Profile.vue'
 
+const ADMIN = [1]
+
 export default [
   {
     path: 'users',
-    meta: { requiresAuth: true, roles: [1] },
     children: [
       {
         path: '',
         name: 'users.index',
-        component: UserList
+        component: UserList,
+        meta: { requiresAuth: true, roles: ADMIN }
       },
       {
         path: 'create',
         name: 'users.create',
-        component: UserForm
+        component: UserForm,
+        meta: { requiresAuth: true, roles: ADMIN }
       },
       {
         path: ':id/edit',
         name: 'users.edit',
-        component: UserForm
+        component: UserForm,
+        meta: { requiresAuth: true, roles: ADMIN }
       }
     ]
   },
   {
     path: 'profile',
-    meta: { requiresAuth: true },
     children: [
       {
         path: '',
         name: 'profile',
-        component: Profile
+        component: Profile,
+        meta: { requiresAuth: true }
       }
     ]
   }
