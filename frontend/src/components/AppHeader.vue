@@ -2,7 +2,7 @@
   <nav class="navbar navbar-light bg-white shadow-sm px-3 d-flex justify-content-between">
     <!-- Título -->
     <span class="navbar-brand mb-0 h5">
-      SGAN - Sistema de Gerenciamento e Avaliação de Notícias
+      {{ SYSTEM_CONFIG.name }}
     </span>
 
     <!-- Avatar Dropdown -->
@@ -58,6 +58,7 @@ import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import { SYSTEM_CONFIG } from '@/config/system'
 
 import avatarDefault from '@/assets/avatar-default.png'
 

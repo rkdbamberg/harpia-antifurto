@@ -16,7 +16,7 @@
 
     <!-- Rodapé -->
     <footer class="footer">
-      <p>Sistema de Gerenciamento e Avaliação de Notícias</p>
+      <p>{{ SYSTEM_CONFIG.fullName }} - v{{ SYSTEM_CONFIG.version }}</p>
     </footer>
 
   </div>
@@ -26,6 +26,7 @@
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
+import { SYSTEM_CONFIG } from '@/config/system'
 
 const auth = useAuthStore()
 const router = useRouter()

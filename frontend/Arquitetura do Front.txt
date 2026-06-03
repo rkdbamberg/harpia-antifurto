@@ -1,0 +1,85 @@
+Arquitetura do Front
+
+- src
+	- assets
+		
+	- components
+		- AppHeader.vue
+		- AppSidebar.vue
+		
+	- layouts
+		- navegadorLayout.vue
+		- mobileLayout.vue
+	- modules
+		- auth
+		- dashboard
+		- profile
+		- users
+			- services
+				- userService.js
+			- store
+				- userStore.js
+			- views
+				- userForm.vue
+				- userList.vue
+			- routs.js
+	- pages
+		- Dashboard.vue
+		- Home.vue
+	- plugins
+	- router
+	- services
+	- stores
+	- views
+	
+	
+	
+	
+1. Novo Módulo: monitoring
+
+Como você está trabalhando com módulos, o ideal é não misturar a lógica das câmeras com o dashboard genérico. Crie um novo módulo específico:
+
+    src/modules/monitoring/
+
+        components/: Aqui você coloca o CameraPlayer.vue e o CameraGrid.vue.
+
+        services/: cameraService.js (onde você vai gerenciar as URLs dos vídeos simulados agora e as URLs de WebRTC no futuro).
+
+        store/: monitoringStore.js (para guardar qual câmera está em destaque ou o status do mosaico).
+
+        views/: LiveView.vue (a tela principal do monitoramento).
+
+2. Pasta Global de composables (Opcional, mas recomendado)
+
+Como você usa Vue, criar uma pasta src/composables ajuda muito em projetos de vídeo:
+
+    useWebRTC.js: No futuro, toda a lógica complexa de conexão WebRTC ficaria isolada aqui, deixando seus componentes limpos.
+
+3. Ajuste nos assets
+
+Certifique-se de criar a subpasta para os arquivos de simulação:
+
+    src/assets/videos/: Para colocar os arquivos .mp4 que discutimos para o protótipo.
+
+4. Pasta de constants ou config
+
+Para um sistema de câmeras, é útil ter um local para configurações globais:
+
+    src/config/monitoring.js: Onde você define o número máximo de câmeras no mosaico, tempos de timeout para reconexão e as rotas da API.
+
+Resumo da Estrutura Atualizada:
+
+Sua árvore ficaria assim (focando nas adições):
+Plaintext
+
+src/
+  ├── assets/
+  │   └── videos/            <-- Seus vídeos MP4 para simulação
+  ├── modules/
+  │   ├── monitoring/        <-- Novo módulo focado no projeto de câmeras
+  │   │   ├── components/
+  │   │   ├── services/
+  │   │   ├── store/
+  │   │   └── views/
+  ├── composables/           <-- Lógica reutilizável (WebRTC, Timers)
+  └── config/                <-- Configurações de layout e conexão	

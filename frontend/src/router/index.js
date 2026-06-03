@@ -16,6 +16,7 @@ import Dashboard from '@/pages/Dashboard.vue'
 // Rotas de módulos
 import profileRoutes from '@/modules/profile/routes'
 import usersRoutes from '@/modules/users/routes'
+import monitoringRoutes from '@/modules/monitoring/routes'
 
 const routes = [
   /**
@@ -80,7 +81,8 @@ const routes = [
 
       // módulos
       ...profileRoutes,
-      ...usersRoutes
+      ...usersRoutes,
+      ...monitoringRoutes
     ]
   },
 
@@ -103,45 +105,11 @@ const router = createRouter({
 
 /**
  * =========================
- * 🔒 GUARD GLOBAL
+ * 🔒 GUARD GLOBAL (DESABILITADO PARA PROTÓTIPO)
  * =========================
  */
 router.beforeEach(async (to, from, next) => {
-  const auth = useAuthStore()
-
-  const isPublic = to.matched.some(r => r.meta.public)
-  const requiresAuth = to.matched.some(r => r.meta.requiresAuth)
-
-  const allowedRoles = to.matched.flatMap(r => r.meta.roles || [])
-
-  console.log('ROTA:', to.fullPath)
-  console.log('ROLES DA ROTA:', allowedRoles)
-  console.log('ROLE DO USER:', auth.user?.role_id)
-
-  // rota pública
-  if (isPublic) {
-    return next()
-  }
-
-  // rota protegida sem usuário
-  if (requiresAuth && !auth.user) {
-    try {
-      await auth.fetchMe()
-    } catch (e) {
-      return next({ name: 'login' })
-    }
-  }
-
-  const userRole = Number(auth.user?.role_id)
-
-  if (
-    allowedRoles.length &&
-    auth.user &&
-    !allowedRoles.includes(userRole)
-  ) {
-    return next({ name: 'dashboard' })
-  }
-
+  // Para protótipo, permitir acesso a todas as rotas
   next()
 })
 

@@ -6,7 +6,10 @@
     <div class="col-md-4">
       <div class="card shadow">
         <div class="card-body">
-          <h4 class="text-center mb-3">Login</h4>
+          <h4 class="text-center mb-3">Login - Protótipo</h4>
+          <div class="alert alert-info mb-3">
+            <small>Para demonstração: Use qualquer email e senha para entrar.</small>
+          </div>
 
           <div class="mb-3">
             <label>Email</label>
@@ -59,8 +62,8 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/services/api'
 
-const email = ref('')
-const password = ref('')
+const email = ref('admin@harpia.com')
+const password = ref('123456')
 const error = ref(null)
 const loading = ref(false)
 
@@ -78,21 +81,20 @@ const doLogin = async () => {
   loading.value = true
 
   try {
-    const { data } = await api.post('/login', {
+    // Para protótipo: aceitar qualquer credencial
+    const mockUser = {
+      id: 1,
+      name: 'Administrador',
       email: email.value,
-      password: password.value
-    })
-
-    // validação correta
-    if (data.statusCode !== 200 || !data.token) {
-      error.value = data.message || 'Falha no login'
-      return
+      role_id: 1
     }
 
-    // salva token e usuário corretamente
-    auth.setAuth(data.token, data.user)
+    const mockToken = 'mock-token-prototipo-' + Date.now()
 
-    // redireciona
+    // Salva dados mockados
+    auth.setAuth(mockToken, mockUser)
+
+    // Redireciona para dashboard
     await router.push({ name: 'dashboard' })
 
   } catch (err) {
