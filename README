@@ -1,0 +1,36 @@
+# Starter Pack (Laravel + Vue)
+
+## Requisitos
+- PHP 8.2+
+- Composer
+- Node 18+
+- MySQL/MariaDB (ou o banco do projeto)
+
+## Backend (Laravel)
+1. Copie o .env
+   - `cp .env.example .env`
+2. Configure o banco no `.env`
+3. Instale dependências
+   - `composer install`
+4. Gere a key
+   - `php artisan key:generate`
+5. Rode migrations + seed
+   - `php artisan migrate --seed`
+6. Inicie o servidor
+   - `php artisan serve`
+
+## Frontend (Vue)
+1. Entre na pasta do frontend
+2. Instale dependências
+   - `npm install`
+3. Configure a API
+   - crie `.env` com `VITE_API_URL=http://localhost:8000/api`
+4. Rode o projeto
+   - `npm run dev`
+
+## Login / Registro
+- Registro cria usuário com status **Novo** (aguardando liberação).
+- Login só funciona após liberação do administrador.
+
+## Admin
+- Rotas protegidas com middleware `role:1` (admin).

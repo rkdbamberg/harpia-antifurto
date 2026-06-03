@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Profile;
+use App\Models\UserProfile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,13 +32,13 @@ class ProfileController extends Controller
         $data = $request->validate([
             'nascimento'   => 'nullable|date',
             'cpf_cnpj'     => 'nullable|string|max:14',
-            'telefone'     => 'nullable|string|max:11',
-            'cep'          => 'nullable|string|max:7',
+            'telefone'     => 'nullable|string|max:15',
+            'cep'          => 'nullable|string|max:9',
             'logradouro'   => 'nullable|string|max:100',
             'bairro'       => 'nullable|string|max:30',
             'numero'       => 'nullable|string|max:10',
             'complemento'  => 'nullable|string|max:30',
-            'cidade_id'    => 'nullable|integer',
+            'cidade'       => 'nullable|string|max:100',
             'estado_id'    => 'nullable|integer',
             'pais_id'      => 'nullable|integer',
             'imagem'       => 'nullable|image|max:2048'
@@ -50,7 +50,7 @@ class ProfileController extends Controller
             $data['imagem'] = $path;
         }
 
-        $profile = Profile::updateOrCreate(
+        $profile = UserProfile::updateOrCreate(
             ['user_id' => $user->id],
             $data
         );
@@ -71,13 +71,13 @@ class ProfileController extends Controller
             'imagem'       => 'nullable|image|max:2048',
             'nascimento'   => 'nullable|date',
             'cpf_cnpj'     => 'nullable|string|max:14',
-            'telefone'     => 'nullable|string|max:11',
-            'cep'          => 'nullable|string|max:7',
+            'telefone'     => 'nullable|string|max:15',
+            'cep'          => 'nullable|string|max:9',
             'logradouro'   => 'nullable|string|max:100',
             'bairro'       => 'nullable|string|max:30',
             'numero'       => 'nullable|string|max:10',
             'complemento'  => 'nullable|string|max:30',
-            'cidade_id'    => 'nullable|integer',
+            'cidade'       => 'nullable|string|max:100',
             'estado_id'    => 'nullable|integer',
             'pais_id'      => 'nullable|integer',
         ]);

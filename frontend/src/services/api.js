@@ -1,29 +1,30 @@
 import axios from 'axios'
-import { useAuthStore } from '@/modules/auth/store/authStore'
+import { useAuthStore } from '@/stores/auth'
 import router from '@/router'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
-  withCredentials: false
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 })
 
-api.interceptors.request.use(config => {
-  const auth = useAuthStore()
-
-  if (auth.token) {
-    config.headers.Authorization = `Bearer ${auth.token}`
-  }
-
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
 api.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response?.status === 401) {
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status
+
+    if (status === 401) {
       const auth = useAuthStore()
       auth.logout()
-      router.push({ name: 'login' })
+
+      // evita loop se já estiver na tela de login
+      if (router.currentRoute.value.name !== 'login') {
+        router.push({ name: 'login' })
+      }
     }
 
     return Promise.reject(error)

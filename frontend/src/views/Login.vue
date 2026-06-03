@@ -11,25 +11,25 @@
             <small>Para demonstração: Use qualquer email e senha para entrar.</small>
           </div>
 
-          <div class="mb-3">
-            <label>Email</label>
-            <input
-              v-model="email"
-              type="email"
-              class="form-control"
-              autocomplete="username"
-            />
-          </div>
+          <BaseInput
+            label="Email"
+            type="email"
+            autocomplete="username"
+            v-model="form.email"
+            :error="errors.email"
+            @keyup.enter="doLogin"
+            @input="errors.email = null; error = null"
+          />
 
-          <div class="mb-3">
-            <label>Senha</label>
-            <input
-              v-model="password"
-              type="password"
-              class="form-control"
-              autocomplete="current-password"
-            />
-          </div>
+          <BaseInput
+            label="Senha"
+            type="password"
+            autocomplete="current-password"
+            v-model="form.password"
+            :error="errors.password"
+            @keyup.enter="doLogin"
+            @input="errors.password = null; error = null"
+          />
 
           <button
             class="btn btn-primary w-100"
@@ -43,6 +43,7 @@
           <button
             class="btn btn-link w-100 mt-2"
             @click="router.push('/register')"
+            :disabled="loading"
           >
             Registrar-se
           </button>
@@ -57,30 +58,62 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/services/api'
+<<<<<<< HEAD
 
 const email = ref('admin@harpia.com')
 const password = ref('123456')
 const error = ref(null)
 const loading = ref(false)
+=======
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { rules, validateAll } from '@/utils/validator'
+import { extractFieldErrors, extractMessage } from '@/utils/httpErrors'
+>>>>>>> 1fcca3f192b70d035ba19880770222135d787334
 
 const router = useRouter()
 const auth = useAuthStore()
 
+const form = reactive({
+  email: '',
+  password: ''
+})
+
+const errors = reactive({
+  email: null,
+  password: null
+})
+
+const error = ref(null)
+const loading = ref(false)
+
+function clearErrors() {
+  errors.email = null
+  errors.password = null
+}
+
 const doLogin = async () => {
   error.value = null
+  clearErrors()
 
-  if (!email.value || !password.value) {
-    error.value = 'Informe email e senha'
-    return
-  }
+  // ✅ valida no front antes
+  const { valid, errors: e } = validateAll(form, {
+    email: [rules.required('E-mail'), rules.email()],
+    password: [rules.required('Senha')]
+  })
+
+  errors.email = e.email || null
+  errors.password = e.password || null
+
+  if (!valid) return
 
   loading.value = true
 
   try {
+<<<<<<< HEAD
     // Para protótipo: aceitar qualquer credencial
     const mockUser = {
       id: 1,
@@ -97,11 +130,49 @@ const doLogin = async () => {
     // Redireciona para dashboard
     await router.push({ name: 'dashboard' })
 
+=======
+    const { data } = await api.post('/login', form)
+
+    // ✅ sucesso conforme seu backend
+    if (data?.statusCode !== 200 || !data?.token) {
+      error.value = data?.message || 'Falha no login'
+      return
+    }
+
+    // ✅ ESSENCIAL: salvar token e user
+    auth.setAuth(data.token, data.user)
+
+    // ✅ volta pra rota anterior ou dashboard
+    const redirect = router.currentRoute.value.query.redirect
+    await router.push(typeof redirect === 'string' ? redirect : { name: 'dashboard' })
+>>>>>>> 1fcca3f192b70d035ba19880770222135d787334
   } catch (err) {
-    error.value = 'Erro ao tentar entrar. Tente novamente.'
+    // ✅ 422 por campo (Laravel validate)
+    const fieldErrors = extractFieldErrors(err)
+    if (fieldErrors) {
+      errors.email = fieldErrors.email || null
+      errors.password = fieldErrors.password || null
+      return
+    }
+
+    // ✅ seu padrão de erro: { statusCode: 401, message, data: "new|blocked" }
+    const payload = err?.response?.data
+    if (payload?.statusCode === 401) {
+      if (payload.data === 'new') {
+        await router.push({ name: 'awaiting-approval' })
+        return
+      }
+      if (payload.data === 'blocked') {
+        error.value = 'Seu usuário está bloqueado. Entre em contato com o administrador.'
+        return
+      }
+      error.value = payload.message || 'Credenciais inválidas'
+      return
+    }
+
+    error.value = extractMessage(err, 'Erro ao tentar entrar. Tente novamente.')
   } finally {
     loading.value = false
   }
 }
-
 </script>

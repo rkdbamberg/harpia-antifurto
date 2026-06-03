@@ -15,13 +15,13 @@ export default [
         meta: { requiresAuth: true, roles: ADMIN }
       },
       {
-        path: 'create',
+        path: 'novo',
         name: 'users.create',
         component: UserForm,
         meta: { requiresAuth: true, roles: ADMIN }
       },
       {
-        path: ':id/edit',
+        path: ':id/editar',
         name: 'users.edit',
         component: UserForm,
         meta: { requiresAuth: true, roles: ADMIN }
