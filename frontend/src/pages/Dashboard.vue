@@ -4,9 +4,15 @@ import { useRouter } from 'vue-router'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+// Header handled by AppHeader via route meta
 
 const auth = useAuthStore()
 const router = useRouter()
+
+const heroBadges = [
+  { label: 'SISTEMA ATIVO', class: 'bg-success' },
+  { label: 'V2.4.1', class: 'bg-secondary' }
+]
 
 onMounted(async () => {
   if (!auth.user) {
@@ -22,11 +28,9 @@ const navigateToMonitoring = () => {
 
 <template>
   <div class="dashboard">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h1 class="h3 mb-1">Bem-vindo, {{ auth.user?.name }}</h1>
-      </div>
-    </div>
+    <!-- Header handled by AppHeader via route meta -->
+
+    <div class="dashboard-container">
 
     <!-- Cards de navegação -->
     <div class="row g-4">
@@ -95,10 +99,20 @@ const navigateToMonitoring = () => {
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.dashboard {
+  padding: 0;
+}
+
+.dashboard-container {
+  margin: 0 2rem;
+  padding-bottom: 2rem;
+}
+
 .dashboard-card {
   position: relative;
   display: flex;

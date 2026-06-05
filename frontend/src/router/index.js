@@ -105,7 +105,13 @@ const routes = [
         path: 'dashboard',
         name: 'dashboard',
         component: Dashboard,
-        meta: { requiresAuth: true }
+        meta: {
+          requiresAuth: true,
+          header: {
+            title: 'Dashboard',
+            description: 'Visão geral e estatísticas do sistema.'
+          }
+        }
       },
 
       // módulos
@@ -138,10 +144,6 @@ const router = createRouter({
  * =========================
  */
 router.beforeEach(async (to, from, next) => {
-<<<<<<< HEAD
-  // Para protótipo, permitir acesso a todas as rotas
-  next()
-=======
   const auth = useAuthStore()
 
   const isPublic = to.matched.some(route => route.meta.public)
@@ -196,7 +198,6 @@ router.beforeEach(async (to, from, next) => {
   }
 
   return next()
->>>>>>> 1fcca3f192b70d035ba19880770222135d787334
 })
 
 export default router

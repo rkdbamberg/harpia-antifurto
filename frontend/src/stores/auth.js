@@ -3,18 +3,8 @@ import api from '@/services/api'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-<<<<<<< HEAD
-    user: {
-      id: 1,
-      name: 'Administrador',
-      email: 'admin@harpia.com',
-      role_id: 1
-    },
-    token: 'mock-token-prototipo',
-=======
     user: JSON.parse(localStorage.getItem('user') || 'null'),
     token: localStorage.getItem('token') || null,
->>>>>>> 1fcca3f192b70d035ba19880770222135d787334
     loading: false
   }),
 

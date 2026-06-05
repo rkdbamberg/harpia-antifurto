@@ -62,17 +62,9 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/services/api'
-<<<<<<< HEAD
-
-const email = ref('admin@harpia.com')
-const password = ref('123456')
-const error = ref(null)
-const loading = ref(false)
-=======
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { rules, validateAll } from '@/utils/validator'
 import { extractFieldErrors, extractMessage } from '@/utils/httpErrors'
->>>>>>> 1fcca3f192b70d035ba19880770222135d787334
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -99,7 +91,6 @@ const doLogin = async () => {
   error.value = null
   clearErrors()
 
-  // ✅ valida no front antes
   const { valid, errors: e } = validateAll(form, {
     email: [rules.required('E-mail'), rules.email()],
     password: [rules.required('Senha')]
@@ -113,41 +104,18 @@ const doLogin = async () => {
   loading.value = true
 
   try {
-<<<<<<< HEAD
-    // Para protótipo: aceitar qualquer credencial
-    const mockUser = {
-      id: 1,
-      name: 'Administrador',
-      email: email.value,
-      role_id: 1
-    }
-
-    const mockToken = 'mock-token-prototipo-' + Date.now()
-
-    // Salva dados mockados
-    auth.setAuth(mockToken, mockUser)
-
-    // Redireciona para dashboard
-    await router.push({ name: 'dashboard' })
-
-=======
     const { data } = await api.post('/login', form)
 
-    // ✅ sucesso conforme seu backend
     if (data?.statusCode !== 200 || !data?.token) {
       error.value = data?.message || 'Falha no login'
       return
     }
 
-    // ✅ ESSENCIAL: salvar token e user
     auth.setAuth(data.token, data.user)
 
-    // ✅ volta pra rota anterior ou dashboard
     const redirect = router.currentRoute.value.query.redirect
     await router.push(typeof redirect === 'string' ? redirect : { name: 'dashboard' })
->>>>>>> 1fcca3f192b70d035ba19880770222135d787334
   } catch (err) {
-    // ✅ 422 por campo (Laravel validate)
     const fieldErrors = extractFieldErrors(err)
     if (fieldErrors) {
       errors.email = fieldErrors.email || null
@@ -155,7 +123,6 @@ const doLogin = async () => {
       return
     }
 
-    // ✅ seu padrão de erro: { statusCode: 401, message, data: "new|blocked" }
     const payload = err?.response?.data
     if (payload?.statusCode === 401) {
       if (payload.data === 'new') {

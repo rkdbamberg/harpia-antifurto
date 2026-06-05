@@ -1,13 +1,16 @@
 <script setup>
 import { useAuthStore } from '@/modules/auth/store/authStore'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import logoImg from '@/assets/logo.png'
+
 const auth = useAuthStore()
+
 </script>
 
 <template>
   <div class="sidebar-wrapper p-3">
-
-    <h5 class="sidebar-title mb-4">Menu</h5>
+    
+    <img :src="logoImg" alt="Logo" class="mb-4" style="width: 200px;" />
 
     <ul class="nav flex-column">
 
@@ -48,10 +51,11 @@ const auth = useAuthStore()
 
 <style scoped>
 .sidebar-wrapper {
-  background-color: #ffffff;
-  border-radius: 4px;
+  background-color: #0f172a;
+  border-radius: 0;
   min-height: 100vh;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sidebar-title {
@@ -63,29 +67,29 @@ const auth = useAuthStore()
 }
 
 .nav-link {
-  color: #636e72 !important;
+  color: #cbd5e1 !important;
   font-weight: 500;
   padding: 0.75rem 1rem !important;
-  margin-bottom: 0.5rem;
-  border-radius: 4px;
-  transition: all 0.3s ease;
+  margin-bottom: 0.35rem;
+  border-radius: 0.75rem;
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
 }
 
 .nav-link:hover {
-  color: #2d3436 !important;
-  background-color: rgba(52, 152, 219, 0.1);
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .nav-link.router-link-active {
   color: #ffffff !important;
-  background-color: #3498db;
-  box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+  background-color: rgba(59, 130, 246, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.22);
 }
 
 .nav-link.router-link-active:hover {
-  background-color: #2980b9;
+  background-color: rgba(59, 130, 246, 0.26);
 }
 
 :deep(.nav-link svg) {

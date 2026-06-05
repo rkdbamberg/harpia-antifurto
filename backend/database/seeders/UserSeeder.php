@@ -14,14 +14,65 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('users')->insert([
-            'name' => Str::random(10),
-            'email' => Str::random(10).'@ligeiro.com',
-            'password' => Hash::make('password'),
-            'role_id' => rand(2, 3),
-            'status_id' => rand(1, 4),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $dados = [
+            [
+                'name' => 'Admin User',
+                'email' => 'admin@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 1,
+                'status_id' => 2,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Usuário Comum',
+                'email' => 'user@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 2,
+                'status_id' => 2,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Usuário Novo',
+                'email' => 'novo@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 2,
+                'status_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Usuário Bloqueado',
+                'email' => 'blocked@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 2,
+                'status_id' => 3,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Usuário Excluído',
+                'email' => 'deleted@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 2,
+                'status_id' => 4,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Gerente do Sistema',
+                'email' => 'manager@harpia.com',
+                'password' => Hash::make('harpia12'),
+                'role_id' => 3,
+                'status_id' => 2,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        ];
+
+        foreach ($dados as $dado) {
+            DB::table('users')->insert($dado);
+        }
     }
 }
